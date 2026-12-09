@@ -1,4 +1,4 @@
-"""Context assembly under a token budget, and exact prompt token counting."""
+﻿"""Context assembly under a token budget, and exact prompt token counting."""
 from __future__ import annotations
 
 import requests
@@ -44,7 +44,7 @@ class Tokenizer:
 
 def document_block(doc: dict, sentence_ids: list[int] | None = None) -> str:
     ids = range(len(doc["abstract"])) if sentence_ids is None else sentence_ids
-    lines = [f"[doc {doc['doc_id']}] Title: {doc['title'].strip()}"]
+    lines = [f"[doc_id={doc['doc_id']}] Title: {doc['title'].strip()}"]
     for i in ids:
         if 0 <= i < len(doc["abstract"]):
             lines.append(f"[{i}] {doc['abstract'][i].strip()}")

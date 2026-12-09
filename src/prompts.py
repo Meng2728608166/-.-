@@ -53,6 +53,8 @@ OUTPUT_RULES = (
     "For SUPPORT and CONTRADICT set doc_id to the identifier of the document that "
     "supports the verdict and sentences to the numbers of the sentences that contain "
     "the evidence. For NOINFO set doc_id to null and sentences to [].\n"
+    "doc_id is the number only, exactly as printed in square brackets after "
+    "\"doc_id=\", for example \"13734012\".\n"
 )
 
 
@@ -84,7 +86,7 @@ def build_llm_only_prompt(claim: str) -> list[dict]:
 
 def build_oracle_prompt(claim: str, doc: dict, sentence_ids: list[int]) -> list[dict]:
     """Same document format as RAG, but with the gold sentences only."""
-    lines = [f"[doc {doc['doc_id']}] Title: {doc['title'].strip()}"]
+    lines = [f"[doc_id={doc['doc_id']}] Title: {doc['title'].strip()}"]
     for i in sentence_ids:
         if 0 <= i < len(doc["abstract"]):
             lines.append(f"[{i}] {doc['abstract'][i].strip()}")
@@ -133,6 +135,14 @@ def parse_answer(raw: str, passed: dict[str, set[int]]) -> tuple[dict | None, st
         if doc_id is not None and doc_id not in ("", "null"):
             return None, "invalid:noinfo_doc"
         return {"label": label, "doc_id": None, "sentences": []}, "ok"
+    if isinstance(doc_id, str):
+        # tolerate the form the model copies from the prompt ("doc 123", "doc_id=123")
+        normalized = doc_id.strip().strip('"')
+        for prefix in ("doc_id=", "doc_id:", "doc=", "doc ", "doc:", "#"):
+            if normalized.lower().startswith(prefix):
+                normalized = normalized[len(prefix) :]
+                break
+        doc_id = normalized.strip()
     if doc_id is None or str(doc_id) not in passed:
         return None, f"invalid:doc_not_passed:{doc_id}"
     allowed = passed[str(doc_id)]
