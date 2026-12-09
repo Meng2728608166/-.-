@@ -1,4 +1,4 @@
-﻿"""MLflow helpers for the LR1 runs."""
+"""MLflow helpers for the LR1 runs."""
 from __future__ import annotations
 
 from .common import ROOT

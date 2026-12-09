@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """One RAG run: all dev claims in one mode with one k.
 
     python run.py --config configs/rag_k3.yaml

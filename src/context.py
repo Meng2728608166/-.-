@@ -1,4 +1,4 @@
-﻿"""Context assembly under a token budget, and exact prompt token counting."""
+"""Context assembly under a token budget, and exact prompt token counting."""
 from __future__ import annotations
 
 import requests

@@ -53,7 +53,11 @@ def load_runs() -> list[dict]:
 
 
 def key(run: dict) -> str:
-    return "llm_only" if run["mode"] == "llm_only" else f"{run['mode']}_k{run['k']}"
+    if run["mode"] == "llm_only":
+        return "llm_only"
+    if run["mode"] == "oracle":
+        return "oracle"
+    return f"{run['mode']}_k{run['k']}"
 
 
 def rationale_passed(passed: list[dict], gold: dict[str, list[list[int]]]) -> bool:
@@ -120,6 +124,8 @@ def answer_metrics(run: dict, claims: dict[int, dict]) -> dict:
                 "rationale_passed": rationale_passed(r["passed"], gold) if gold else None,
                 "found": r["found"],
                 "passed": r["passed"],
+                "raw": r["raw"],
+                "gold": gold,
             }
         )
     n = len(rows)
@@ -175,7 +181,8 @@ def pick_cases(rag: dict, claims: dict[int, dict], llm_only: dict | None) -> lis
     def add(name, row, note):
         cases.append({"name": name, "claim_id": row["claim_id"], "label": row["label"],
                       "pred": row["pred"], "status": row["status"], "note": note,
-                      "found": row["found"], "passed": row["passed"]})
+                      "found": row["found"], "passed": row["passed"], "raw": row.get("raw"),
+                      "gold": row.get("gold")})
         used.add(row["claim_id"])
 
     # 1. evidence not found at all (Hit@5 = 0 on a Q+ claim)
@@ -248,7 +255,7 @@ def main() -> int:
                 f"{a['accuracy'] * 100:.1f}",
                 f"{a['per_class_recall']['SUPPORT'] * 100:.0f}",
                 f"{a['per_class_recall']['CONTRADICT'] * 100:.0f}",
-                f"{a['per_class_recall']['NOINFO'] * 100:.0f}",
+                ("—" if k == "oracle" else f"{a['per_class_recall']['NOINFO'] * 100:.0f}"),
                 f"{a['citation_rate'] * 100:.1f}" if k != "llm_only" else "—",
                 a["invalid_or_failed"],
             ]
@@ -380,7 +387,7 @@ def main() -> int:
 
     if search and answer:
         fig, ax = plt.subplots(figsize=(6.0, 3.0))
-        ks = [by_key[k]["k"] for k in ("rag_k1", "rag_k3", "rag_k5")]
+        ks = [by_key[k]["k"] for k in ("rag_k1", "rag_k3", "rag_k5") if k in by_key and k in search]
         ax.plot(ks, [answer[f"rag_k{k}"]["rationale_passed_share"] * 100 for k in ks],
                 marker="o", label="обоснование передано")
         ax.plot(ks, [answer[f"rag_k{k}"]["citation_rate"] * 100 for k in ks],
@@ -413,7 +420,11 @@ def main() -> int:
             lines.append("Найдено (top-5): " + ", ".join(
                 f"{f['doc_id']} ({f['score']:.3f})" for f in c["found"]) + "  ")
             lines.append("Передано: " + ", ".join(
-                f"{p['doc_id']} — предложения {p['sentences']}" for p in c["passed"]) )
+                f"{p['doc_id']} — предложения {p['sentences']}" for p in c["passed"]))
+            gold = c.get("gold") or {}
+            lines.append("Эталонное обоснование: " + "; ".join(
+                f"{d} — {s}" for d, ss in gold.items() for s in ss))
+            lines.append(f"Сырой ответ модели: `{(c.get('raw') or '').replace(chr(10), ' ')}`")
             lines.append("")
         (ROOT / "reports" / "cases.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
