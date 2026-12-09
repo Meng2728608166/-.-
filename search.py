@@ -118,8 +118,6 @@ def main(argv=None) -> int:
     done = len(study.trials)
     to_run = max(0, target - done)
     print(f"study {study.study_name}: {done} trials already, running {to_run} more (target {target})")
-    if to_run == 0:
-        return 0
 
     mlflow = tracking.init("lr0")
     rd = RunDir(ROOT / args.run_root, make_run_id("search", seed))
@@ -203,17 +201,25 @@ def main(argv=None) -> int:
             flush=True,
         )
 
-    with mlflow.start_run(run_name=f"lr0_search_seg{len(study.trials) + 1}-{target}", tags={"work": "lr0", "series": "search"}):
+    with mlflow.start_run(run_name=f"lr0_search_seg{done + 1}-{target}", tags={"work": "lr0", "series": "search"}):
         tracking.log_config(mlflow, base)
         mlflow.log_params({f"space.{k}": json.dumps(v) for k, v in space.items()})
-        study.optimize(objective, n_trials=to_run)
+        if to_run:
+            study.optimize(objective, n_trials=to_run)
 
     # ---- summary, recomputed from the study and from results.jsonl ------- #
     trials = study.trials
     counts = {"COMPLETE": 0, "PRUNED": 0, "FAIL": 0, "RUNNING": 0, "WAITING": 0}
     for t in trials:
         counts[t.state.name] = counts.get(t.state.name, 0) + 1
-    epochs_run = sum(len(t.intermediates) if t.intermediates else (epoch_budget if t.state.name == "COMPLETE" else 0) for t in trials)
+
+    def epochs_of(trial) -> int:
+        reported = getattr(trial, "intermediate_values", None)
+        if reported:
+            return len(reported)
+        return epoch_budget if trial.state.name == "COMPLETE" else 0
+
+    epochs_run = sum(epochs_of(t) for t in trials)
     search_time = time.perf_counter() - t_search0
     stats = {
         "study": study.study_name,
@@ -243,7 +249,6 @@ def main(argv=None) -> int:
     rd.complete(metrics=stats)
     tracking.log_metrics(mlflow, {k: v for k, v in stats.items() if isinstance(v, (int, float))})
     tracking.log_run_dir(mlflow, rd.path)
-    mlflow.end_run()
 
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     print("run_id", rd.path.name)
