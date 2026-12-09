@@ -1,0 +1,7 @@
+experiment: lr3
+k: 3
+budget_tokens: 2048
+budget_margin: 48
+max_output_tokens: 128
+temperature: 0.0
+top_k_stored: 20
