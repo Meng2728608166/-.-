@@ -22,3 +22,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+
+# PyCharm project files
+.idea/
+*.iml
