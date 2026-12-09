@@ -1,4 +1,4 @@
-"""Streaming client that measures TTFT / TPOT / end-to-end time.
+﻿"""Streaming client that measures TTFT / TPOT / end-to-end time.
 
 The client only uses the OpenAI-compatible API, so it works against vLLM,
 llama.cpp (`llama-server`) and Ollama without changes.
@@ -45,12 +45,11 @@ def metrics_from_timestamps(t0: float, t1: float | None, t_n: float | None, n: i
 
 
 def _finalize(acc: dict) -> dict:
+    """TTFT, TPOT and end-to-end time from absolute client-side marks."""
     n = acc["output_tokens"]
-    ttft, t_last = acc["ttft_s"], acc["last_chunk_s"]
-    if n and n > 1 and ttft is not None and t_last is not None:
-        tpot = (t_last - ttft) / (n - 1)
-    else:
-        tpot = None
+    t1, t_last = acc["t1_abs"], acc["last_abs"]
+    ttft = (t1 - acc["t0"]) if t1 is not None else None
+    tpot = ((t_last - t1) / (n - 1)) if (t1 is not None and t_last is not None and n and n > 1) else None
     return {
         "ttft_s": ttft,
         "tpot_s": tpot,
@@ -75,7 +74,7 @@ def timed_chat(
     if extra_body:
         body.update(extra_body)
     t0 = time.perf_counter()
-    acc = {"t0": t0, "ttft_s": None, "last_chunk_s": None, "prompt_tokens": None,
+    acc = {"t0": t0, "t1_abs": None, "last_abs": None, "prompt_tokens": None,
            "output_tokens": None}
     text: list[str] = []
     finish_reason = None
@@ -104,9 +103,9 @@ def timed_chat(
                 piece = getattr(delta, "content", None) if delta is not None else None
                 if piece:
                     now = time.perf_counter()
-                    if acc["ttft_s"] is None:
-                        acc["ttft_s"] = now - t0
-                    acc["last_chunk_s"] = now
+                    if acc["t1_abs"] is None:
+                        acc["t1_abs"] = now
+                    acc["last_abs"] = now
                     text.append(piece)
     except Exception as exc:  # noqa: BLE001 - a failed call is a recorded result
         status, error = "error", f"{type(exc).__name__}: {exc}"
@@ -145,7 +144,7 @@ async def timed_chat_async(
     if extra_body:
         body.update(extra_body)
     t0 = time.perf_counter()
-    acc = {"t0": t0, "ttft_s": None, "last_chunk_s": None, "prompt_tokens": None,
+    acc = {"t0": t0, "t1_abs": None, "last_abs": None, "prompt_tokens": None,
            "output_tokens": None}
     text: list[str] = []
     finish_reason = None
@@ -174,9 +173,9 @@ async def timed_chat_async(
                 piece = getattr(delta, "content", None) if delta is not None else None
                 if piece:
                     now = time.perf_counter()
-                    if acc["ttft_s"] is None:
-                        acc["ttft_s"] = now - t0
-                    acc["last_chunk_s"] = now
+                    if acc["t1_abs"] is None:
+                        acc["t1_abs"] = now
+                    acc["last_abs"] = now
                     text.append(piece)
     except Exception as exc:  # noqa: BLE001
         status, error = "error", f"{type(exc).__name__}: {exc}"
