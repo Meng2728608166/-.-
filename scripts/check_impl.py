@@ -71,6 +71,18 @@ def check_recompute_matches() -> None:
     )
 
 
+def _history_without_timing(path: Path) -> list[dict]:
+    """history.csv with the wall-clock column removed.
+
+    `epoch_time_s` is a measurement of the machine, not a result of the training
+    procedure, so two runs cannot have it identical. Every other column must be
+    bit-identical for the same seed.
+    """
+    with open(path, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    return [{k: v for k, v in r.items() if k != "epoch_time_s"} for r in rows]
+
+
 def check_repeatability() -> dict:
     r0 = run_train("configs/base.yaml", ["--seed", "0"])
     r0b = run_train("configs/base.yaml", ["--seed", "0"])
@@ -80,17 +92,15 @@ def check_repeatability() -> dict:
         ids.append(
             [line.split()[-1] for line in res.stdout.splitlines() if line.startswith("run_id")][0]
         )
-    same = []
-    for name in ("history.csv", "predictions.csv"):
-        a = (DEBUG_RUNS / ids[0] / name).read_bytes()
-        b = (DEBUG_RUNS / ids[1] / name).read_bytes()
-        same.append(a == b)
-    other = [
-        (DEBUG_RUNS / ids[0] / name).read_bytes() != (DEBUG_RUNS / ids[2] / name).read_bytes()
-        for name in ("history.csv", "predictions.csv")
-    ]
-    record("two runs with seed 0 give identical files", all(same), f"{same}")
-    record("seed 1 differs from seed 0", all(other), f"{other}")
+    h0 = _history_without_timing(DEBUG_RUNS / ids[0] / "history.csv")
+    h0b = _history_without_timing(DEBUG_RUNS / ids[1] / "history.csv")
+    p0 = (DEBUG_RUNS / ids[0] / "predictions.csv").read_bytes()
+    p0b = (DEBUG_RUNS / ids[1] / "predictions.csv").read_bytes()
+    record("two runs with seed 0 give identical history (without wall-clock) and predictions",
+           h0 == h0b and p0 == p0b, f"history_equal={h0 == h0b} predictions_equal={p0 == p0b}")
+    h1 = _history_without_timing(DEBUG_RUNS / ids[2] / "history.csv")
+    p1 = (DEBUG_RUNS / ids[2] / "predictions.csv").read_bytes()
+    record("seed 1 differs from seed 0", h0 != h1 and p0 != p1, f"{h0 != h1}, {p0 != p1}")
     return {"seed0": ids[0], "seed0_repeat": ids[1], "seed1": ids[2]}
 
 
