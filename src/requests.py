@@ -8,11 +8,16 @@ read back from `usage.prompt_tokens`.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import requests
 
 INSTRUCTION = "Summarize the following text in one sentence."
+
+
+def split_sentences(paragraph: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", paragraph.strip()) if s.strip()]
 
 
 class Tokenizer:
@@ -72,16 +77,31 @@ class Book:
 
     def build(self, target_tokens: int, request_id: str, start_index: int = 0,
               template_overhead: int = 32) -> tuple[list[dict], dict]:
-        """Return chat messages whose prompt is about `target_tokens` long."""
+        """Return chat messages whose prompt is about `target_tokens` long.
+
+        Whole paragraphs are added while they fit, then single sentences of the
+        next paragraph top the prompt up to the budget: the result is within a
+        couple of tokens of the requested length instead of overshooting by a
+        whole paragraph.
+        """
         budget = max(16, int(target_tokens) - template_overhead)
         n = len(self.paragraphs)
         chosen, used = [], 0
         i = start_index % n
-        while used < budget and len(chosen) < n:
+        while len(chosen) < n and used + self.counts[i] <= budget:
             chosen.append(self.paragraphs[i])
             used += self.counts[i]
             i = (i + 1) % n
-        body = "\n\n".join(chosen)
+        tail = ""
+        if len(chosen) < n and budget - used > 12:
+            for sentence in split_sentences(self.paragraphs[i]):
+                piece = (" " if (tail or chosen) else "") + sentence
+                cost = self.tokenizer.count(piece)
+                if used + cost > budget:
+                    break
+                tail += piece
+                used += cost
+        body = "\n\n".join(chosen) + tail
         content = f"[request {request_id}]\n{INSTRUCTION}\n\n{body}"
         messages = [{"role": "user", "content": content}]
         info = {
