@@ -1,4 +1,4 @@
-﻿"""Streaming client that measures TTFT / TPOT / end-to-end time.
+"""Streaming client that measures TTFT / TPOT / end-to-end time.
 
 The client only uses the OpenAI-compatible API, so it works against vLLM,
 llama.cpp (`llama-server`) and Ollama without changes.
