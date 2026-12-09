@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Evaluate every finished run of LR2 and build the tables of the report.
 
     python evaluate.py
@@ -149,6 +149,27 @@ def answer_metrics(run: dict, claims: dict[int, dict]) -> dict:
     }
 
 
+def stage_breakdown(run: dict, claims: dict[int, dict], k: int) -> dict:
+    """Where information is lost: retrieval, context budget or reading."""
+    stage = {"not_found": [0, 0], "found_not_passed": [0, 0], "passed": [0, 0]}
+    for r in run["results"]:
+        label = claim_label(claims[r["claim_id"]])
+        if label not in ("SUPPORT", "CONTRADICT"):
+            continue
+        gold = gold_rationales(claims[r["claim_id"]])
+        found = {f["doc_id"] for f in r["found"][:k]}
+        correct = bool(r["parsed"] and r["parsed"]["label"] == label)
+        if not (set(gold) & found):
+            key = "not_found"
+        elif not rationale_passed(r["passed"], gold):
+            key = "found_not_passed"
+        else:
+            key = "passed"
+        stage[key][0] += 1
+        stage[key][1] += int(correct)
+    return stage
+
+
 def pairwise(a: dict, b: dict) -> dict:
     """How many claims b fixed / broke relative to a (same claim ids)."""
     amap = {r["claim_id"]: r for r in a["rows"]}
@@ -174,7 +195,7 @@ def md_table(headers, rows):
     return "\n".join(lines)
 
 
-def pick_cases(rag: dict, claims: dict[int, dict], llm_only: dict | None) -> list[dict]:
+def pick_cases(rag: dict, claims: dict[int, dict], llm_only: dict | None, k: int = 3) -> list[dict]:
     cases = []
     used = set()
 
@@ -200,8 +221,12 @@ def pick_cases(rag: dict, claims: dict[int, dict], llm_only: dict | None) -> lis
         passed_docs = set(p["doc_id"] for p in row["passed"])
         found_docs = set(f["doc_id"] for f in row["found"])
         if gold and not rationale_passed(row["passed"], gold) and (set(gold) & found_docs):
-            add("найдено, но не поместилось", row,
-                "документ найден, но обоснование не вошло в промпт под бюджетом")
+            rank_note = (
+                "документ найден и попал в число k, но обоснование не вошло в бюджет"
+                if (set(gold) & set(f["doc_id"] for f in row["found"][:k]))
+                else "документ найден ниже k и в промпт не передавался"
+            )
+            add("найдено, но не передано", row, rank_note)
             break
     # 3. passed but wrong answer
     for row in rag["rows"]:
@@ -229,6 +254,7 @@ def main() -> int:
     if not runs:
         raise SystemExit("no completed runs in runs/")
     by_key = {key(r): r for r in runs}
+    numbers: dict = {}
 
     table = ["# Таблицы отчёта ЛР2", ""]
     table.append("Построено `evaluate.py` из `runs/*/results.jsonl`.")
@@ -325,7 +351,7 @@ def main() -> int:
         )
     )
     table.append("")
-    if "rag_k3" in answer and "rag_k1" in answer:
+    if "rag_k3" in answer and "rag_k1" in answer and "rag_k5" in answer:
         p1 = pairwise(answer["rag_k3"], answer["rag_k1"])
         p5 = pairwise(answer["rag_k3"], answer["rag_k5"])
         table.append(
@@ -334,9 +360,26 @@ def main() -> int:
         )
         table.append("")
 
+    # ---- where the information is lost (RAG with k=3) ------------------- #
+    if "rag_k3" in by_key:
+        st = stage_breakdown(by_key["rag_k3"], claims, int(by_key["rag_k3"]["k"]))
+        table.append("## Где теряется информация (RAG, k=3, 60 утверждений Q+)")
+        table.append("")
+        rows = []
+        for name, title in (
+            ("not_found", "свидетельство не найдено (нет эталонного документа в top-3)"),
+            ("found_not_passed", "найдено, но не поместилось в бюджет"),
+            ("passed", "обоснование передано модели"),
+        ):
+            n, ok = st[name]
+            rows.append([title, n, ok, f"{100 * ok / n:.0f}" if n else "—"])
+        table.append(md_table(["этап", "утверждений", "верных меток", "Accuracy, %"], rows))
+        table.append("")
+        numbers["stages_rag_k3"] = st
+
     # ---- cases ---------------------------------------------------------- #
-    cases = pick_cases(answer["rag_k3"], claims, answer.get("llm_only")) if "rag_k3" in answer else []
-    numbers = {
+    cases = pick_cases(answer["rag_k3"], claims, answer.get("llm_only"), int(by_key["rag_k3"]["k"])) if "rag_k3" in answer else []
+    numbers.update({
         "runs": [
             {"run_id": r["run_id"], "mode": r["mode"], "k": r["k"], "metrics": r["metrics"]}
             for r in runs
@@ -345,7 +388,7 @@ def main() -> int:
         "search": search,
         "pairwise": {},
         "cases": cases,
-    }
+    })
     if "llm_only" in answer and "rag_k3" in answer:
         numbers["pairwise"]["llm_only_to_rag3"] = pairwise(answer["llm_only"], answer["rag_k3"])
     if "rag_k3" in answer and "rag_k1" in answer:
