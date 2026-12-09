@@ -32,7 +32,7 @@ def load_runs() -> list[dict]:
         meta = read_json(meta_p)
         if meta.get("status") != "completed":
             continue
-        out.append({"run_id": path.name, "meta": meta, "metrics": read_json(met_p)})
+        out.append({"run_id": path.name, "meta": meta, "metrics": read_json(met_p), "path": path})
     return out
 
 
@@ -203,8 +203,32 @@ def main() -> int:
             )
         )
         tables.append("")
-        numbers["exp3"] = {"run_id": r["run_id"], "levels": levels, "limits": limits,
-                           "max_clients_within_limits": r["metrics"]["max_clients_within_limits"]}
+        # post-hoc limits: what the hardware can actually deliver with 1024-token prompts
+        relaxed = {"ttft_s": 2.5, "tpot_s": 0.10}
+        numbers["exp3"] = {
+            "run_id": r["run_id"],
+            "levels": levels,
+            "limits": limits,
+            "max_clients_within_limits": r["metrics"]["max_clients_within_limits"],
+        }
+        recs = [json.loads(line) for line in open(r["path"] / "results.jsonl", encoding="utf-8")]
+        rows2 = []
+        for lv in levels:
+            sel = [x for x in recs if x.get("concurrent_clients") == lv["clients"] and x["status"] == "ok"]
+            good = [x for x in sel if x["ttft_s"] <= relaxed["ttft_s"] and x["tpot_s"] <= relaxed["tpot_s"]]
+            rows2.append([lv["clients"], len(sel), f"{100 * len(good) / len(sel):.0f}" if sel else "—"])
+        tables.append(
+            "Ни один уровень не уложился в объявленные пределы: prefill запроса на 1024 "
+            "токена сам по себе занимает около 2,3 с, поэтому заявленный TTFT p90 ≤ 1,5 с "
+            "недостижим даже для одного клиента. Для справки — доля запросов, уложившихся "
+            f"в посчитанные после опыта пределы (TTFT ≤ {relaxed['ttft_s']} с, TPOT ≤ "
+            f"{relaxed['tpot_s'] * 1000:.0f} мс):"
+        )
+        tables.append("")
+        tables.append(md_table(["клиентов", "запросов", "уложилось, %"], rows2))
+        tables.append("")
+        numbers["exp3"]["relaxed_limits"] = relaxed
+        numbers["exp3"]["relaxed_share"] = rows2
 
         cs = [lv["clients"] for lv in levels]
         fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.3))
