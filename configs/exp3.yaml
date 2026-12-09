@@ -1,0 +1,13 @@
+experiment: lr1_exp3
+series: load
+levels: [1, 2, 4]
+requests_per_client: 4
+requests_floor: 16
+prompt_tokens: 1024
+max_tokens: 128
+# Limits of an interactive assistant, declared before the run (see forecast.md):
+# the 90th percentile of TTFT must stay under 1.5 s and the median TPOT under
+# 60 ms (about 17 output tokens per second, i.e. faster than a person reads).
+limits:
+  ttft_s: 1.5
+  tpot_s: 0.06

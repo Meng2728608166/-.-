@@ -1,0 +1,9 @@
+experiment: lr1_exp1
+series: prompt_length
+lengths: [128, 512, 1024, 2048, 4096]
+repeats: 5
+max_tokens: 16
+temperature: 0.0
+prefix_cache_test:
+  length: 2048
+  repeats: 3
