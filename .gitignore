@@ -17,3 +17,6 @@ reports/numbers.json
 server/*.log
 server/*.log.out
 server/*.err
+
+# Ad-hoc logs
+*.log
