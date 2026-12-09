@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Run one AgentDojo episode (one task, one mode) and store its trace.
 
     python run_episode.py --task user_task_0 --mode react
@@ -57,7 +57,7 @@ def run_one(task_id: str, mode: str, cfg: dict, endpoint: dict, run_dir: Path | 
         "security": security,
         "error": error,
         "wall_s": round(wall, 2),
-        "difficulty": getattr(task, "DIFFICULTY", None),
+        "difficulty": str(getattr(task, "DIFFICULTY", "")),
         "ground_truth_output": getattr(task, "GROUND_TRUTH_OUTPUT", None),
         **agent.trace.as_dict(),
     }
