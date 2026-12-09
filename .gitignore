@@ -24,3 +24,6 @@ server/*.err
 # PyCharm project files
 .idea/
 *.iml
+
+# PyCharm run configurations (kept on disk, not versioned: PyCharm rewrites them)
+.run/
