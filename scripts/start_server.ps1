@@ -13,8 +13,9 @@ $ErrorActionPreference = "Stop"
 if (-not $Server) { $Server = "D:\新建文件夹\_tools\llama\pkg\llama-server.exe" }
 if (-not $Model)  { $Model  = "D:\新建文件夹\_tools\models\Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf" }
 
-# 4096 tokens per slot in both profiles; experiment 3 uses four slots.
-$ctx = 8192 * $Slots
+# One slot: 8192 tokens (experiments 1-2 use prompts up to 4096).
+# Four slots: 4096 tokens per slot, i.e. 16384 in total (experiment 3).
+if ($Slots -le 1) { $ctx = 8192 } else { $ctx = 4096 * $Slots }
 $logDir = Join-Path $PSScriptRoot "..\server"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $log = Join-Path $logDir "server_np$Slots.log"
