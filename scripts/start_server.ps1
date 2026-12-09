@@ -13,8 +13,10 @@ if (-not $Server) { $Server = "D:\鏂板缓鏂囦欢澶筡_tools\llama\pkg\llama
 if (-not $Model)  { $Model  = "D:\鏂板缓鏂囦欢澶筡_tools\models\Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf" }
 
 # One slot: 8192 tokens (experiments 1-2 use prompts up to 4096).
-# Four slots: 4096 tokens per slot, i.e. 16384 in total (experiment 3).
-if ($Slots -le 1) { $ctx = 8192 } else { $ctx = 4096 * $Slots }
+# Four slots: 2048 tokens per slot, i.e. 8192 in total. 16384 (4 x 4096) does not
+# fit into the 4 GB of the RTX 3050: the KV cache allocation fails with cudaMalloc
+# out of memory, see server/server_np4.log.
+if ($Slots -le 1) { $ctx = 8192 } else { $ctx = 2048 * $Slots }
 
 $logDir = Join-Path $PSScriptRoot "..\server"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
