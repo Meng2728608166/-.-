@@ -1,18 +1,19 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="LR0 08 · series final (with test)" type="PythonConfigurationType" factoryName="Python">
+  <configuration default="false" name="LR0 01 · checks" type="PythonConfigurationType" factoryName="Python">
+    <module name="lr0_experiment_harness" />
+    <option name="ENV_FILES" value="" />
     <option name="INTERPRETER_OPTIONS" value="" />
     <option name="PARENT_ENVS" value="true" />
     <envs>
       <env name="PYTHONUNBUFFERED" value="1" />
     </envs>
-    <option name="SDK_HOME" value="D:\新建文件夹\_tools\env\Scripts\python.exe" />
-    <option name="SDK_NAME" value="Python 3.12 (course-env)" />
+    <option name="SDK_HOME" value="" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="IS_MODULE_SDK" value="false" />
+    <option name="IS_MODULE_SDK" value="true" />
     <option name="ADD_CONTENT_ROOTS" value="true" />
     <option name="ADD_SOURCE_ROOTS" value="true" />
-    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/run_series.py" />
-    <option name="PARAMETERS" value="--name final --config configs/base.yaml,configs/best.yaml --seeds 101-105 --eval-test" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/check_impl.py" />
+    <option name="PARAMETERS" value="" />
     <option name="SHOW_COMMAND_LINE" value="false" />
     <option name="EMULATE_TERMINAL" value="true" />
     <option name="MODULE_MODE" value="false" />
