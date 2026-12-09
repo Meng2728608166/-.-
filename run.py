@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """One RAG run: all dev claims in one mode with one k.
 
     python run.py --config configs/rag_k3.yaml
@@ -155,9 +155,10 @@ def main(argv=None) -> int:
             prompt_tokens = tok.prompt_tokens(messages)
         else:
             preamble, tail = rag_parts(claim["claim"])
+            # only the first k documents of the ranking may enter the prompt
             block, passed, prompt_tokens = assemble(
-                found, corpus, preamble, tail, int(cfg["budget_tokens"]), tok,
-                margin=int(cfg.get("budget_margin", 24)),
+                found[:k], corpus, preamble, tail, int(cfg["budget_tokens"]), tok,
+                margin=int(cfg.get("budget_margin", 48)),
             )
             messages = build_rag_prompt(claim["claim"], block)
             prompt_tokens = tok.prompt_tokens(messages)

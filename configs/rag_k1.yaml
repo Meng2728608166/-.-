@@ -1,10 +1,10 @@
-experiment: lr2
+﻿experiment: lr2
 series: rag_k1
 mode: rag
 k: 1
 encoder: BAAI/bge-small-en-v1.5
 budget_tokens: 2048
-budget_margin: 24
+budget_margin: 48
 max_output_tokens: 128
 temperature: 0.0
 top_k_stored: 5
