@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Generate answers for one ranking variant of LR3.
 
     python run_gen.py --split dev --variant rrf --rankings runs/<rank_run_id>
@@ -60,6 +60,8 @@ def main(argv=None) -> int:
         raise SystemExit("uncommitted changes: " + git("status", "--porcelain"))
 
     rank_dir = Path(args.rankings)
+    if not rank_dir.is_absolute():
+        rank_dir = ROOT / rank_dir
     if (rank_dir / "rankings").is_dir():
         rank_dir = rank_dir / "rankings"
     rank_path = rank_dir / f"{args.variant}.jsonl"
