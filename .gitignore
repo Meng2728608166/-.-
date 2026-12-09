@@ -1,0 +1,17 @@
+# Runs and stores (recreated, never committed)
+runs/
+runs_debug/
+mlflow.db
+mlruns/
+mlartifacts/
+__pycache__/
+*.py[cod]
+.venv/
+*.tmp
+
+# Generated report material (rebuilt by scripts/analyze.py)
+reports/figures/
+reports/tables.md
+reports/numbers.json
+reports/cases.md
+selection.json
