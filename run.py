@@ -181,7 +181,7 @@ def main(argv=None) -> int:
 
         passed_map = {p["doc_id"]: set(p["sentences"]) for p in passed}
         if status == "ok":
-            parsed, parse_status = parse_answer(raw, passed_map)
+            parsed, parse_status = parse_answer(raw, passed_map, require_citation=(mode != "llm_only"))
         else:
             parsed, parse_status = None, "error"
 

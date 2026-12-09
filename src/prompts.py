@@ -102,10 +102,14 @@ def build_oracle_prompt(claim: str, doc: dict, sentence_ids: list[int]) -> list[
     return [{"role": "user", "content": content}]
 
 
-def parse_answer(raw: str, passed: dict[str, set[int]]) -> tuple[dict | None, str]:
+def parse_answer(raw: str, passed: dict[str, set[int]], require_citation: bool = True) -> tuple[dict | None, str]:
     """Parse and validate the answer against the documents that were actually passed.
 
-    Returns (answer, status); status is 'ok', 'invalid:<reason>' or 'unparsed:<reason>'.
+    In RAG and Oracle modes a SUPPORT/CONTRADICT answer must name a document that
+    was in the prompt and sentences that were in that document. In LLM-only mode
+    no document was passed at all, so the citation is not required and only the
+    label is kept. Returns (answer, status); status is 'ok', 'invalid:<reason>' or
+    'unparsed:<reason>'.
     """
     if raw is None or not raw.strip():
         return None, "unparsed:empty"
@@ -134,6 +138,8 @@ def parse_answer(raw: str, passed: dict[str, set[int]]) -> tuple[dict | None, st
     if label == "NOINFO":
         if doc_id is not None and doc_id not in ("", "null"):
             return None, "invalid:noinfo_doc"
+        return {"label": label, "doc_id": None, "sentences": []}, "ok"
+    if not require_citation:
         return {"label": label, "doc_id": None, "sentences": []}, "ok"
     if isinstance(doc_id, str):
         # tolerate the form the model copies from the prompt ("doc 123", "doc_id=123")
