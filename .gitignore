@@ -1,0 +1,24 @@
+# Run artefacts of the harness (recreated, never committed)
+runs/
+runs_debug/
+
+# MLflow tracking store and artefacts
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Optuna store
+optuna.db
+optuna.db-journal
+
+# Generated report material (rebuilt by scripts/analyze.py, shipped in the archive)
+reports/figures/
+reports/tables.md
+reports/numbers.json
+reports/checks.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
