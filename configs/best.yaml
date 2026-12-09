@@ -1,0 +1,20 @@
+experiment: lr0
+series: best
+split_seed: 0
+seed: 0
+model:
+  n_layers: 3
+  hidden: 124
+  dropout: 0.15834094903592508
+train:
+  lr: 0.00598561794331665
+  weight_decay: 2.056867262732756e-06
+  batch_size: 64
+  epochs: 30
+runtime:
+  device: cpu
+  num_threads: 1
+source:
+  study: lr0_search
+  trial: 16
+  value_val_acc: 0.980556
