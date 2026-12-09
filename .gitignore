@@ -14,3 +14,7 @@ reports/figures/
 reports/tables.md
 reports/numbers.json
 reports/cases.md
+
+# PyCharm project files
+.idea/
+*.iml
