@@ -69,7 +69,8 @@ def md_table(headers: list[str], rows: list[list]) -> str:
 
 
 def config_name(run: dict) -> str:
-    return Path(run["meta"]["config_path"]).stem
+    path = run["meta"].get("config_path")
+    return Path(path).stem if path else ""
 
 
 # --------------------------------------------------------------------------- #
@@ -79,9 +80,16 @@ def experiment_one(runs: list[dict], out: dict) -> str:
     table = ["### Таблица 1. Эксперимент 1: повторяемость и разброс", ""]
 
     if len(repeat) == 2:
-        same = {}
-        for name in ("history.csv", "predictions.csv"):
-            same[name] = sha256_file(repeat[0]["path"] / name) == sha256_file(repeat[1]["path"] / name)
+        def history_without_timing(path: Path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                return [{k: v for k, v in r.items() if k != "epoch_time_s"} for r in csv.DictReader(fh)]
+
+        same = {
+            "history.csv (без столбца времени эпохи)": history_without_timing(repeat[0]["path"] / "history.csv")
+            == history_without_timing(repeat[1]["path"] / "history.csv"),
+            "predictions.csv": sha256_file(repeat[0]["path"] / "predictions.csv")
+            == sha256_file(repeat[1]["path"] / "predictions.csv"),
+        }
         out["repeat"] = {
             "run_ids": [repeat[0]["run_id"], repeat[1]["run_id"]],
             "identical": same,
@@ -90,8 +98,8 @@ def experiment_one(runs: list[dict], out: dict) -> str:
         table.append(
             "Два запуска `configs/base.yaml` с seed 0: "
             + ", ".join(f"`{r['run_id']}`" for r in repeat)
-            + "; `history.csv` совпал: "
-            + ("да" if same["history.csv"] else "нет")
+            + "; `history.csv` совпал (без столбца времени эпохи): "
+            + ("да" if same["history.csv (без столбца времени эпохи)"] else "нет")
             + ", `predictions.csv` совпал: "
             + ("да" if same["predictions.csv"] else "нет")
             + f"; val_acc = {out['repeat']['val_acc'][0]:.4f} в обоих."
@@ -190,7 +198,8 @@ def experiment_two(out: dict) -> str:
     epochs_run = 0
     for t in trials:
         counts[t.state.name] = counts.get(t.state.name, 0) + 1
-        epochs_run += len(t.intermediates) if t.intermediates else 0
+        reported = getattr(t, "intermediate_values", None)
+        epochs_run += len(reported) if reported else (30 if t.state.name == "COMPLETE" else 0)
     planned = len(trials) * 30
     table.append(
         md_table(
@@ -225,7 +234,8 @@ def experiment_two(out: dict) -> str:
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     best_so_far, line_x, line_y = -1, [], []
     for t in trials:
-        vals = [v for _, v in t.intermediates] if t.intermediates else []
+        reported = getattr(t, "intermediate_values", None) or {}
+        vals = [reported[step] for step in sorted(reported)]
         final = vals[-1] if vals else (t.value if t.value is not None else float("nan"))
         state = t.state.name
         ax.scatter(t.number, final * 100, s=26, color=STATE_COLOR.get(state, "#718096"),
@@ -361,7 +371,8 @@ def experiment_three(runs: list[dict], out: dict) -> str:
 
 def main() -> int:
     runs = load_runs()
-    out: dict = {"n_runs": len(runs), "runs": [
+    training_runs = [r for r in runs if "val_acc" in r["metrics"]]
+    out: dict = {"n_runs": len(training_runs), "runs": [
         {
             "run_id": r["run_id"],
             "series": r["series"],
@@ -372,7 +383,7 @@ def main() -> int:
             "train_time_s": r["metrics"]["train_time_s"],
             "commit": r["meta"]["commit"][:12],
         }
-        for r in runs
+        for r in training_runs
     ]}
 
     parts = [
@@ -380,11 +391,11 @@ def main() -> int:
         "",
         "Все таблицы и рисунки построены `scripts/analyze.py` из `runs/` и `optuna.db`.",
         "",
-        experiment_one(runs, out),
+        experiment_one(training_runs, out),
         "",
         experiment_two(out),
         "",
-        experiment_three(runs, out),
+        experiment_three(training_runs, out),
     ]
     (ROOT / "reports" / "tables.md").write_text("\n".join(parts) + "\n", encoding="utf-8")
     (ROOT / "reports" / "numbers.json").write_text(
