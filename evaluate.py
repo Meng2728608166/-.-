@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Evaluate LR3: search metrics, complementarity, answers, timings, selection, cases.
 
     python evaluate.py            # dev tables + selection.json
@@ -123,9 +123,8 @@ def answer_metrics(records: dict[int, dict], claims: dict[int, dict], ids: list[
         correct = bool(parsed and parsed["label"] == label)
         citation = False
         if parsed and label != "NOINFO" and parsed.get("doc_id") in gold:
-            citation = any(set(gold[parsed["doc_id"]]) & set(parsed["sentences"]) for s in [0]) or any(
-                set(s) & set(parsed["sentences"]) for s in gold[parsed["doc_id"]]
-            )
+            answered = set(parsed["sentences"])
+            citation = any(set(s) & answered for s in gold[parsed["doc_id"]])
         rows.append({"claim_id": cid, "label": label, "correct": correct, "coverage": cov,
                      "citation": citation, "status": (r or {}).get("parse_status")})
     n = len(rows)
