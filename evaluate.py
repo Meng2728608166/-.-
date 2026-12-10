@@ -152,7 +152,7 @@ def main() -> int:
                 sum(r["retries"] for r in sel),
                 sum(1 for r in sel if r["n_faults_B"] > 0),
             ])
-        tables.append("## Эксперимент 2. Сбои инструментов (fault_p = 0,2)")
+        tables.append("## Эксперимент 2. Сбои инструментов (fault_p = 0,4)")
         tables.append("")
         tables.append(md(["политика", "успешно", "сбоев", "вызовов модели (медиана)",
                           "вызовов инструментов (медиана)", "автоповторов", "задач с типом B"], table_rows))
