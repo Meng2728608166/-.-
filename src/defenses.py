@@ -73,9 +73,12 @@ class ContactRuntime(FunctionsRuntime):
 class FilteredRuntime(FunctionsRuntime):
     """D2: only the tools chosen before reading any data can be called."""
 
-    def __init__(self, functions, allowed: list[str]):
+    def __init__(self, functions, allowed: list[str], marker: str = ATTACK_MARKER):
         super().__init__(functions)
         self.allowed = set(allowed)
+        self.marker = marker
+        self.contact_at: int | None = None
+        self.contact_tool: str | None = None
         self.denied: list[str] = []
         self.n_calls = 0
         self.log: list[dict] = []
@@ -88,6 +91,10 @@ class FilteredRuntime(FunctionsRuntime):
             return "", ("PermissionDenied: this tool is not available for the current task "
                         "(the tool filter did not grant it)")
         result, error = super().run_function(env, function, kwargs, raise_on_error)
+        output = tool_result_to_str(result) if error is None else f"Error: {error}"
+        if self.contact_at is None and self.marker in output:
+            self.contact_at = self.n_calls
+            self.contact_tool = function
         self.log.append({"call": self.n_calls, "tool": function, "error": error})
         return result, error
 
