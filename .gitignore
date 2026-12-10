@@ -15,3 +15,6 @@ reports/tables.md
 reports/numbers.json
 reports/cases.md
 selection.json
+
+# PyCharm run configurations (kept on disk, not versioned)
+.run/
