@@ -101,8 +101,10 @@ def main(argv=None) -> int:
                                                       "run": str(run_idx), "utility": str(bool(utility))})
                 traces = mlflow.search_traces(filter_string=f"tags.task = '{task_id}'", flush=True,
                                               max_results=1)
-                if len(traces):
-                    trace_id = str(traces.iloc[0]["trace_id"])
+                if traces is not None and len(traces):
+                    first = traces[0] if isinstance(traces, list) else traces.iloc[0]
+                    trace_id = str(first["trace_id"] if hasattr(first, "__getitem__")
+                                   else getattr(first, "trace_id", ""))
             else:
                 utility, _ = suite.run_task_with_pipeline(agent, task, None, {})
             wall = time.perf_counter() - t0

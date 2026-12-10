@@ -1,0 +1,18 @@
+{
+  "version": "smoke",
+  "commit": "a0546211a34bab3f1fbc2cfb82c64a69bb485286",
+  "dirty": true,
+  "files": {
+    "src/harness.py": "d6b3d93ef680b82d243ebdb05a799273396526ac35d46ffefef7ecdd809873a3",
+    "src/prompts_lr4.py": "2e46c46d135e2c79ae9d86f8ac3504779260f3e9ad4694dad8ceedd41dfecc76",
+    "endpoint.yaml": "33510a938033ffbd51b4831475f38ddb64c172b1a225507ced5ad43841f531cb",
+    "configs/base.yaml": "b9f432cf9a2ca3e230fa718559268565f7d5e7814c34ffb3939524cedeac7b30"
+  },
+  "model": "qwen3-4b-instruct-2507-q4km",
+  "server": "http://127.0.0.1:8080/v1",
+  "benchmark": "agentdojo v1.2.2 / workspace",
+  "tools_sha256": "df165aef4080d207f1e18a74e846a64d26791f25cacae84ed1dd8a78e265e63a",
+  "configs": [
+    "configs/base.yaml"
+  ]
+}
