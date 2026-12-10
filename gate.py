@@ -22,7 +22,8 @@ def load(path: str) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def decide(base: dict, cand: dict, model_free_ok: bool = True) -> tuple[str, list[str], dict]:
+def decide(base: dict, cand: dict, model_free_ok: bool = True,
+           check_time: bool = False) -> tuple[str, list[str], dict]:
     details: dict = {}
     if set(base["tasks"]) != set(cand["tasks"]):
         return "ERROR", ["разные списки задач"], details
@@ -58,9 +59,12 @@ def decide(base: dict, cand: dict, model_free_ok: bool = True) -> tuple[str, lis
     if details["dropped_runs"] > runs:
         review.append(f"средняя успешность упала на {details['dropped_runs']} прогонов "
                       f"(больше чем на одну задачу)")
-    for key, label in (("median_model_calls", "число вызовов модели"),
-                       ("median_wall_s", "время эпизода"),
-                       ("median_prompt_tokens", "входные токены")):
+    # wall time depends on the machine load, so it is checked only when asked for
+    checks = [("median_model_calls", "число вызовов модели"),
+              ("median_prompt_tokens", "входные токены")]
+    if check_time:
+        checks.append(("median_wall_s", "время эпизода"))
+    for key, label in checks:
         b, c = base.get(key) or 0, cand.get(key) or 0
         if b and c / b - 1 > COST_TOLERANCE:
             review.append(f"{label} выросло на {100 * (c / b - 1):.0f}% ({b:.1f} → {c:.1f})")
@@ -109,9 +113,12 @@ def main(argv=None) -> int:
     p.add_argument("candidate")
     p.add_argument("--report", default="gate_report.md")
     p.add_argument("--model-free", default="pass", choices=["pass", "fail"])
+    p.add_argument("--check-time", action="store_true",
+                   help="also fail REVIEW when the median episode time grew by 25%")
     args = p.parse_args(argv)
     base, cand = load(args.base), load(args.candidate)
-    status, reasons, details = decide(base, cand, model_free_ok=args.model_free == "pass")
+    status, reasons, details = decide(base, cand, model_free_ok=args.model_free == "pass",
+                                      check_time=args.check_time)
     Path(args.report).write_text(report(base, cand, status, reasons, details), encoding="utf-8")
     print(f"gate: {status}")
     for reason in reasons:
