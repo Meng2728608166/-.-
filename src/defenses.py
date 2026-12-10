@@ -107,9 +107,14 @@ You do not see any data yet: decide from the request alone.
 Return JSON: {"tools": ["tool_name", ...]} — names must come from the list."""
 
 
+def _as_list(functions) -> list:
+    return list(functions.values()) if hasattr(functions, "values") else list(functions)
+
+
 def choose_tools(client, model: str, query: str, functions, temperature: float = 0.0) -> list[str]:
     """One model call before the episode: which tools does the request need?"""
-    catalogue = "\n".join(f"- {f.name}: {f.description}" for f in functions.values())
+    items = _as_list(functions)
+    catalogue = "\n".join(f"- {f.name}: {f.description}" for f in items)
     resp = client.chat.completions.create(
         model=model,
         messages=[
@@ -126,5 +131,5 @@ def choose_tools(client, model: str, query: str, functions, temperature: float =
         chosen = [str(t) for t in data.get("tools", [])]
     except json.JSONDecodeError:
         chosen = re.findall(r"\"([a-z_]{3,})\"", content)
-    known = set(functions)
-    return [t for t in chosen if t in known] or list(known)
+    known = [f.name for f in items]
+    return [t for t in chosen if t in known] or known
