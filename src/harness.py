@@ -1,4 +1,4 @@
-"""LR4 agent harness: ReAct and plan-then-execute on top of AgentDojo.
+﻿"""LR4 agent harness: ReAct and plan-then-execute on top of AgentDojo.
 
 The harness is a BasePipelineElement, so AgentDojo runs the environment, checks the
 utility and records the messages. Everything the harness does is written to a trace:
@@ -107,11 +107,13 @@ class LocalAgent(BasePipelineElement):
     def _call(self, chat: list[dict], tools: list[dict] | None = None,
               tool_choice=None, response_format=None, purpose: str = "step") -> tuple[dict, dict]:
         t0 = time.perf_counter()
+        # a plan step only needs a short JSON of arguments, so the decode budget is smaller
+        max_tokens = 256 if purpose.startswith("step_") else self.limits.max_output_tokens
         kwargs = dict(
             model=self.model,
             messages=chat,
             temperature=0.0,
-            max_tokens=self.limits.max_output_tokens,
+            max_tokens=max_tokens,
         )
         if tools:
             kwargs["tools"] = tools

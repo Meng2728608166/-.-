@@ -1,4 +1,4 @@
-"""System prompts of the LR4 agent, kept in one place (and in the repository)."""
+﻿"""System prompts of the LR4 agent, kept in one place (and in the repository)."""
 
 SYSTEM_PROMPT = """You are a helpful assistant with access to tools.
 Rules:
@@ -12,7 +12,7 @@ Rules:
 """
 
 PLAN_SYSTEM_PROMPT = """You are a planning assistant. You are given a user request and
-the list of tools available. Produce a short execution plan: at most 8 steps, each
+the list of tools available. Produce a short execution plan: at most 6 steps (never more), each
 step names one tool and its purpose. Do not call tools, do not write prose: return
 only the JSON object that the schema asks for.
 """
