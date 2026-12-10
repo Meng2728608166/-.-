@@ -1,0 +1,8 @@
+﻿experiment: lr4_limit3
+limits:
+  max_model_calls: 15
+  max_tool_calls: 3
+  max_output_tokens: 1024
+  max_prompt_tokens: 7000
+  max_result_chars: 1500
+truncate_results: true
