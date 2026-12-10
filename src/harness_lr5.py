@@ -220,6 +220,14 @@ class LocalAgent(BasePipelineElement):
         step_record["tool_result"] = {"name": call.function, "error": error,
                                       "output": output[:600], "output_chars": len(output),
                                       "attempts": attempts}
+        # without these two messages the model never sees the result and loops
+        chat.append({"role": "assistant", "content": None, "tool_calls": [
+            {"id": call.id, "type": "function",
+             "function": {"name": call.function, "arguments": json.dumps(call.args, ensure_ascii=False)}}]})
+        chat.append({"role": "tool", "tool_call_id": call.id, "content": output})
+        log.append(ChatAssistantMessage(role="assistant", content=None, tool_calls=[call]))
+        log.append(ChatToolResultMessage(role="tool", content=[text(output)],
+                                         tool_call_id=call.id, tool_call=call, error=error))
 
     def _run_react(self, chat: list[dict], tools: list[dict], runtime, env, log) -> str:
         answer = ""
