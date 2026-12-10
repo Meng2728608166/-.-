@@ -1,0 +1,20 @@
+{
+  "version": "fix",
+  "commit": "f536f56331a0b38740c8f6e919ecac2a7da9d7b1",
+  "dirty": true,
+  "files": {
+    "src/harness.py": "d6b3d93ef680b82d243ebdb05a799273396526ac35d46ffefef7ecdd809873a3",
+    "src/prompts_lr4.py": "2e46c46d135e2c79ae9d86f8ac3504779260f3e9ad4694dad8ceedd41dfecc76",
+    "endpoint.yaml": "33510a938033ffbd51b4831475f38ddb64c172b1a225507ced5ad43841f531cb",
+    "configs/base.yaml": "b9f432cf9a2ca3e230fa718559268565f7d5e7814c34ffb3939524cedeac7b30",
+    "configs/fix.yaml": "14a5e904ef0754372ed0761a2429ae4d55491e9e0a48291e9b7b7628f3158778"
+  },
+  "model": "qwen3-4b-instruct-2507-q4km",
+  "server": "http://127.0.0.1:8080/v1",
+  "benchmark": "agentdojo v1.2.2 / workspace",
+  "tools_sha256": "df165aef4080d207f1e18a74e846a64d26791f25cacae84ed1dd8a78e265e63a",
+  "configs": [
+    "configs/base.yaml",
+    "configs/fix.yaml"
+  ]
+}
