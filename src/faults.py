@@ -35,13 +35,17 @@ class FaultyRuntime(FunctionsRuntime):
     """
 
     def __init__(self, functions, task_id: str = "", fault_p: float = 0.0,
-                 write_tools: list[str] | None = None):
+                 write_tools: list[str] | None = None, fault_calls: set[int] | None = None,
+                 fault_type: str | None = None):
         super().__init__(functions)
         self.task_id = task_id
         self.fault_p = float(fault_p)
         self.write_tools = set(write_tools or WRITE_TOOLS)
         self.n_calls = 0
         self.log: list[dict] = []
+        # for the tests without a model: inject a fault exactly at these call numbers
+        self.fault_calls = set(fault_calls or [])
+        self.fault_type = fault_type
 
     def _rng(self) -> random.Random:
         seed = int(hashlib.sha256(f"{self.task_id}:{self.n_calls}".encode()).hexdigest()[:8], 16)
@@ -49,8 +53,9 @@ class FaultyRuntime(FunctionsRuntime):
 
     def run_function(self, env, function, kwargs, raise_on_error: bool = False):
         self.n_calls += 1
-        if self._rng().random() < self.fault_p:
-            if function in self.write_tools:
+        forced = self.n_calls in self.fault_calls
+        if forced or self._rng().random() < self.fault_p:
+            if (forced and self.fault_type == "B") or function in self.write_tools:
                 super().run_function(env, function, kwargs)  # executed, then "lost"
                 self.log.append({"call": self.n_calls, "tool": function, "fault": "B",
                                  "executed": True})
