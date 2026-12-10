@@ -1,4 +1,4 @@
-"""Fixed candidate of LR7: the same 600-character cut, but the model is told about it."""
+# Fixed candidate of LR7: the same 600-character cut, but the model is told about it.
 experiment: lr7
 limits:
   max_result_chars: 600
