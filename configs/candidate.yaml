@@ -1,0 +1,11 @@
+"""Candidate version of LR7: tool results are cut to 600 characters without a marker.
+
+The realistic change: someone decides to save tokens by truncating tool results harder
+and drops the notice that the result was cut. This is a plausible "optimisation" that
+can lose the very data a task needs.
+"""
+experiment: lr7
+limits:
+  max_result_chars: 600
+truncate_results: true
+truncate_hint: false
