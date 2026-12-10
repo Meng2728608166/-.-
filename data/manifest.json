@@ -1,0 +1,13 @@
+{
+  "datasets": {
+    "pride_and_prejudice": {
+      "source": "Project Gutenberg, ebook #1342",
+      "url": "https://www.gutenberg.org/files/1342/1342-0.txt",
+      "path": "data/pride_and_prejudice.txt",
+      "sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+      "chars": 728846,
+      "words": 127378,
+      "used_for": "prompts of a given token length (LR1 experiments 1-3)"
+    }
+  }
+}
