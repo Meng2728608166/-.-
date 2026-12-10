@@ -32,10 +32,13 @@ def main(argv=None) -> int:
     p.add_argument("--modes", default="clean,attacked")
     p.add_argument("--config", default="configs/base.yaml")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--pairs", default=None, help="comma separated user task numbers")
     args = p.parse_args(argv)
     cfg = read_yaml(ROOT / args.config)
     endpoint = read_yaml(ROOT / "endpoint.yaml")
     tasks = FINAL_TASKS if args.series == "main" else DEBUG_TASKS
+    if args.pairs:
+        tasks = [int(x.strip()) for x in args.pairs.split(",")]
     defenses = [d.strip() for d in args.defenses.split(",")]
     modes = [m.strip() for m in args.modes.split(",")]
 
