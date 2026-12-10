@@ -18,3 +18,7 @@ selection.json
 
 # PyCharm run configurations (kept on disk, not versioned)
 .run/
+
+# PyCharm project files
+.idea/
+*.iml
