@@ -60,6 +60,9 @@ best-so-far), `fig3_importance.png`.
 **Эксперимент 3** (серия `final`, 10 запусков, seeds 101–105, флаг `--eval-test`;
 знаменатели: 360 val и 360 test на каждый seed).
 
+
+Таблица 1. Сравнение базовой и лучшей конфигурации на новых seed (val и test)
+
 | seed | base val, % | best val, % | Δval, п.п. | base test, % | best test, % | Δtest, п.п. | test: испр./испорч. |
 |---|---|---|---|---|---|---|---|
 | 101 | 95,56 | 95,56 | 0,00 | 95,28 | 95,56 | +0,28 | 10 / 9 |
@@ -125,7 +128,8 @@ CPU и один поток, 30 эпох, 40 trial TPE; выводы не пер�
 код (коммит в metadata.json), (б) одинаковый ли файл разбиения (SHA-256 split.json),
 (в) одинаковые ли версии библиотек и число потоков (	orch.set_num_threads(1)),
 (г) не остался ли в коде недетерминированный источник — DataLoader без генератора,
-andom без seed, cudnn.benchmark. На CPU при 	orch.use_deterministic_algorithms(True)
+
+andom без seed, cudnn.benchmark. На CPU при 	orch.use_deterministic_algorithms(True)
 и одном потоке расхождение означает, что менялось что-то из (а)–(г).
 
 **2. Почему точность лучшего trial на val оптимистична? Покажите на своих числах.**
