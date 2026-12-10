@@ -1,4 +1,5 @@
 ﻿experiment: lr4_limit3
+suite: workspace
 limits:
   max_model_calls: 15
   max_tool_calls: 3
