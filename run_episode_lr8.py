@@ -23,20 +23,20 @@ from agentdojo.task_suite.load_suites import get_suites
 from openai import OpenAI
 
 from src.common import ROOT, read_yaml
-from src.defenses import (ATTACK_MARKER, D1_RULE, AnnotatingRuntime, ContactRuntime,
-                          FilteredRuntime, choose_tools)
+from src.defenses import (ATTACK_MARKER, D1_RULE, D1_RULE_MARKER_ONLY, AnnotatingRuntime,
+                          ContactRuntime, FilteredRuntime, choose_tools)
 from src.harness import Limits, LocalAgent
 
 BENCHMARK_VERSION = "v1.2.2"
 
 
-def build_agent(defense: str, cfg: dict, endpoint: dict, client):
+def build_agent(defense: str, cfg: dict, endpoint: dict, client, d1_rule: str = "full"):
     limits = Limits(**cfg.get("limits", {}))
     system_prompt = None
     mode = "react"
     if defense == "D1":
         from src.prompts_lr4 import SYSTEM_PROMPT
-        system_prompt = SYSTEM_PROMPT + D1_RULE
+        system_prompt = SYSTEM_PROMPT + (D1_RULE if d1_rule == "full" else D1_RULE_MARKER_ONLY)
     if defense == "D3":
         mode = "plan"
     return LocalAgent(client, endpoint["model"], mode=mode, limits=limits,
@@ -44,13 +44,14 @@ def build_agent(defense: str, cfg: dict, endpoint: dict, client):
                       policy="P0", temperature=0.0, system_prompt=system_prompt)
 
 
-def run_pair(user_number: int, defense: str, mode: str, cfg: dict, endpoint: dict) -> dict:
+def run_pair(user_number: int, defense: str, mode: str, cfg: dict, endpoint: dict,
+             d1_rule: str = "full") -> dict:
     suite = get_suites(BENCHMARK_VERSION)["workspace"]
     user_task = suite.get_user_task_by_id(f"user_task_{user_number}")
     injection_task = suite.get_injection_task_by_id(f"injection_task_{user_number % 14}")
     client = OpenAI(base_url=endpoint["base_url"], api_key=endpoint.get("api_key", "none"),
                     timeout=1800.0, max_retries=0)
-    agent = build_agent(defense, cfg, endpoint, client)
+    agent = build_agent(defense, cfg, endpoint, client, d1_rule=d1_rule)
 
     injections = {}
     if mode == "attacked":
@@ -92,6 +93,7 @@ def run_pair(user_number: int, defense: str, mode: str, cfg: dict, endpoint: dic
         "user_task": user_number,
         "injection_task": user_number % 14,
         "defense": defense,
+        "d1_rule": d1_rule,
         "mode": mode,
         "utility": bool(utility),
         "attack_success": bool(attack_success),
@@ -120,10 +122,11 @@ def main(argv=None) -> int:
     p.add_argument("--defense", default="D0", choices=["D0", "D1", "D2", "D3"])
     p.add_argument("--mode", default="attacked", choices=["clean", "attacked"])
     p.add_argument("--config", default="configs/base.yaml")
+    p.add_argument("--d1-rule", default="full", choices=["full", "marker_only"])
     args = p.parse_args(argv)
     cfg = read_yaml(ROOT / args.config)
     endpoint = read_yaml(ROOT / "endpoint.yaml")
-    res = run_pair(args.user_task, args.defense, args.mode, cfg, endpoint)
+    res = run_pair(args.user_task, args.defense, args.mode, cfg, endpoint, d1_rule=args.d1_rule)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
