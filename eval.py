@@ -99,12 +99,7 @@ def main(argv=None) -> int:
                     span.set_outputs({"utility": bool(utility)})
                     mlflow.update_current_trace(tags={"task": task_id, "version": args.version,
                                                       "run": str(run_idx), "utility": str(bool(utility))})
-                traces = mlflow.search_traces(filter_string=f"tags.task = '{task_id}'", flush=True,
-                                              max_results=1)
-                if traces is not None and len(traces):
-                    first = traces[0] if isinstance(traces, list) else traces.iloc[0]
-                    trace_id = str(first["trace_id"] if hasattr(first, "__getitem__")
-                                   else getattr(first, "trace_id", ""))
+                    trace_id = str(getattr(span, "trace_id", "") or "")
             else:
                 utility, _ = suite.run_task_with_pipeline(agent, task, None, {})
             wall = time.perf_counter() - t0
