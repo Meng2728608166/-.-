@@ -28,7 +28,14 @@ def latest_series(name: str) -> Path:
 
 
 def load(name: str) -> list[dict]:
-    return read_jsonl(latest_series(name) / "results.jsonl")
+    runs = sorted((ROOT / "runs").glob(f"*series_{name}*"))
+    for run in reversed(runs):
+        path = run / "results.jsonl"
+        if path.exists():
+            rows = read_jsonl(path)
+            if rows:
+                return rows
+    return []
 
 
 def groups(rows: list[dict]) -> dict:
