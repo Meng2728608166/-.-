@@ -1,0 +1,42 @@
+{
+  "course": "Intelligent systems practicum",
+  "datasets": {
+    "digits": {
+      "source": "scikit-learn.load_digits",
+      "version": "scikit-learn 1.9.1",
+      "n_records": 1797,
+      "shape": [
+        1797,
+        64
+      ],
+      "features": "8x8 pixel intensities, dtype uint8 0..16, divided by 16",
+      "labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "sha256_content": "8b3b6ae90863430bdef06a3f7d1ec2f6a905a53d3375655b18cf63780ad98772",
+      "notes": "bundled with scikit-learn, nothing is downloaded"
+    },
+    "digits_split": {
+      "path": "data/split.json",
+      "sha256": "d9cb9be8ced9bfa298eb85731e11c8046addda7a581bc4db0c410108e8478710",
+      "n_records": 1797,
+      "sizes": {
+        "train": 1077,
+        "val": 360,
+        "test": 360
+      },
+      "split_seed": 0,
+      "rule": "sklearn.model_selection.train_test_split, stratify by class: test = 20% of all, val = 25% of the remaining, train = rest; random_state = split_seed = 0",
+      "checks": "no overlap, union = 1797, all 10 classes in every part"
+    }
+  }
+}
