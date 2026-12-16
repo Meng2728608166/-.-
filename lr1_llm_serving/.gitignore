@@ -1,0 +1,29 @@
+# Runs and stores (recreated, never committed)
+runs/
+runs_debug/
+mlflow.db
+mlruns/
+mlartifacts/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Generated report material (rebuilt by scripts/analyze.py)
+reports/figures/
+reports/tables.md
+reports/numbers.json
+
+# Server logs
+server/*.log
+server/*.log.out
+server/*.err
+
+# Ad-hoc logs
+*.log
+
+# PyCharm project files
+.idea/
+*.iml
+
+# PyCharm run configurations (kept on disk, not versioned: PyCharm rewrites them)
+.run/
