@@ -1,0 +1,9 @@
+{
+  "budget": 1024,
+  "run": "20261209T143155_rag_rag_k3_cd883c",
+  "n_q_plus": 60,
+  "coverage": 0.7833333333333333,
+  "mean_passed_docs": 2.45,
+  "mean_passed_sentences": 17.116666666666667,
+  "mean_prompt_tokens": 976.8666666666667
+}
