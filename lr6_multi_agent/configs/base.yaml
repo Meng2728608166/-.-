@@ -1,0 +1,10 @@
+experiment: lr6
+architecture: multi
+limits:
+  max_model_calls: 15
+  max_tool_calls: 15
+  max_output_tokens: 1024
+  max_prompt_tokens: 7000
+  max_result_chars: 1500
+truncate_results: true
+multi_service_tasks: [13, 15, 18, 19, 23, 25, 33]
