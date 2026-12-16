@@ -1,0 +1,59 @@
+{
+  "datasets": {
+    "scifact_release": {
+      "source": "Allen Institute for AI, SciFact official release",
+      "url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+      "archive_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+      "files": {
+        "corpus.jsonl": {
+          "sha256": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+          "records": 5183
+        },
+        "claims_train.jsonl": {
+          "sha256": "f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0",
+          "records": 809
+        },
+        "claims_dev.jsonl": {
+          "sha256": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+          "records": 300
+        }
+      }
+    },
+    "scifact_split": {
+      "path": "data/split_dev.json",
+      "sha256": "2982671c0a86e84676cd8097600e110929dc16de88d00c682aa17f5ada194975",
+      "dev": 90,
+      "holdout": 210,
+      "dev_counts": {
+        "SUPPORT": 30,
+        "CONTRADICT": 30,
+        "NOINFO": 30
+      },
+      "holdout_counts": {
+        "SUPPORT": 94,
+        "CONTRADICT": 34,
+        "NOINFO": 82
+      },
+      "note": "dev 90 / holdout 210, fixed in LR2 and reused in LR3"
+    },
+    "claims_public_dev": {
+      "path": "data/claims_public_dev.jsonl",
+      "sha256": "617d0c09faf9de5ebe5b604b76f56c3db99a4cb9930c9c8ff2e9dcda3a96bf94",
+      "fields": [
+        "id",
+        "claim"
+      ],
+      "note": "what the system is allowed to see: no evidence, no labels, no cited_doc_ids"
+    },
+    "claims_public_holdout": {
+      "path": "data/claims_public_holdout.jsonl",
+      "sha256": "6f0f3b25e389ad2278e866964648d2fce9261d5c543707a63daec0f42c98ff73",
+      "records": 210,
+      "fields": [
+        "id",
+        "claim"
+      ],
+      "note": "holdout is used once, for the final check of LR3; here only the text is public"
+    }
+  }
+}
